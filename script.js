@@ -27,21 +27,21 @@ const CONFIG = {
         photo1 is reserved for the letter, so the gallery shows 2–10.
      ---------------------------------------------------------------- */
   photos: [
-    { src: "photos/photo2.jpg" },
-    { src: "photos/photo3.jpg" },
-    { src: "photos/photo4.jpg" },
-    { src: "photos/photo5.jpg" },
-    { src: "photos/photo6.jpg" },
-    { src: "photos/photo7.jpg" },
-    { src: "photos/photo8.jpg" },
-    { src: "photos/photo9.jpg" },
-    { src: "photos/photo10.jpg" },
+    { src: "photo2.jpg" },
+    { src: "photo3.jpg" },
+    { src: "photo4.jpg" },
+    { src: "photo5.jpg" },
+    { src: "photo6.jpg" },
+    { src: "photo7.jpg" },
+    { src: "photo8.jpg" },
+    { src: "photo9.jpg" },
+    { src: "photo10.jpg" },
   ],
 
   /* ----------------------------------------------------------------
      3b. LETTER PHOTO  — the first photo, shown tucked into the letter
      ---------------------------------------------------------------- */
-  letterPhoto: "photos/photo1.jpg",
+  letterPhoto: "photo1.jpg",
 
   /* ----------------------------------------------------------------
      4. THE LETTER  — the message. It types out letter by letter.
