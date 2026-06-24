@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#150f1f" />
+  <title>Happy Birthday ❤️</title>
+
+  <!-- Fonts: Cormorant Garamond (elegant serif), Dancing Script (romantic flourish) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Dancing+Script:wght@500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================================================================
+       AMBIENT BACKGROUND CANVAS  (night sky: stars + drifting particles)
+       =================================================================== -->
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- Soft aurora / glow overlays painted with CSS for depth -->
+  <div class="atmosphere" aria-hidden="true">
+    <div class="glow glow--rose"></div>
+    <div class="glow glow--lavender"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- ===================================================================
+       EFFECTS CANVAS  (smoke, sparkles, confetti, fireworks, hearts)
+       Sits above the scenes so bursts read on top of everything.
+       =================================================================== -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Warm flood of light for the "stepping through the door" moment -->
+  <div id="doorFlash" class="door-flash" aria-hidden="true"></div>
+
+  <!-- ===================================================================
+       MUSIC CONTROL  (animated icon + mute/unmute)
+       =================================================================== -->
+  <button id="muteBtn" class="music-btn is-hidden" aria-label="Mute music" aria-pressed="false">
+    <span class="music-bars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+  </button>
+  <!-- Audio source is set from CONFIG in script.js -->
+  <audio id="bgm" loop preload="auto"></audio>
+
+
+  <!-- ===================================================================
+       LOADING SCREEN  (elegant entry + captures the gesture for audio)
+       =================================================================== -->
+  <section id="loader" class="loader" aria-label="Loading">
+    <div class="loader__inner">
+      <div class="loader__ring" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="loader__heart">
+          <path d="M50 85 C50 85 12 58 12 34 C12 20 23 12 34 13 C42 14 48 20 50 26 C52 20 58 14 66 13 C77 12 88 20 88 34 C88 58 50 85 50 85 Z"/>
+        </svg>
+      </div>
+      <p class="loader__eyebrow">a little something for</p>
+      <h1 class="loader__name" id="loaderName">you</h1>
+      <button id="beginBtn" class="begin-btn">
+        <span>Tap to begin</span>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SCENE 1 — BIRTHDAY LANDING
+       =================================================================== -->
+  <section id="scene1" class="scene" aria-label="Birthday">
+    <div class="scene__content">
+      <p class="eyebrow reveal" data-d="1">Happy Birthday</p>
+      <h2 class="headline script reveal" data-d="2" id="bigName">Happy&nbsp;Birthday&nbsp;❤️</h2>
+      <p class="subline reveal" data-d="3">Before we celebrate, make a wish…</p>
+
+      <!-- The cake: built entirely in CSS so the candles are crisp tap targets -->
+      <div class="cake-stage reveal" data-d="4">
+        <div id="cake" class="cake" role="button" tabindex="0" aria-label="Tap the candles to blow them out">
+
+          <!-- candles row (count is generated/managed in JS) -->
+          <div class="candles" id="candles"></div>
+
+          <!-- cake body -->
+          <div class="cake__top">
+            <div class="cake__icing"></div>
+            <div class="drips" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="cake__base">
+            <div class="cake__base-icing"></div>
+          </div>
+          <div class="cake__plate" aria-hidden="true"></div>
+
+          <!-- soft warm light the candles cast on the scene -->
+          <div class="cake__candlelight" id="candlelight" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <p class="hint pulse reveal" data-d="5" id="tapHint">Tap the candles to blow them out</p>
+    </div>
+
+    <!-- "Wish granted" flash lives here so it can cover the whole scene -->
+    <div id="wishGranted" class="wish-granted" aria-hidden="true">
+      <span class="script">Wish granted ✨</span>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SCENE 3 — MEMORY REVEAL  (animated photo gallery / scrapbook)
+       (Scene 2 is the candle blow-out, handled as an overlay on Scene 1)
+       =================================================================== -->
+  <section id="scene3" class="scene" aria-label="Our memories">
+    <div class="scene__content">
+      <p class="eyebrow" data-fade>our story, one moment at a time</p>
+      <h2 class="headline serif" data-fade>A few of my favourite memories</h2>
+      <div class="gallery" id="gallery" aria-live="polite"></div>
+      <button class="continue-btn is-hidden" id="toLetter">
+        <span>There's something I want to say</span>
+        <em aria-hidden="true">⌄</em>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SCENE 4 — LOVE MESSAGE  (glass letter + typewriter)
+       =================================================================== -->
+  <section id="scene4" class="scene" aria-label="A letter for you">
+    <div class="scene__content">
+      <figure class="letter-photo" id="letterPhoto" aria-hidden="true">
+        <span class="letter-photo__tape" aria-hidden="true"></span>
+        <img id="letterPhotoImg" alt="A favourite moment" />
+      </figure>
+      <article class="letter" id="letter">
+        <p class="letter__to script" id="letterTo">My dearest</p>
+        <div class="letter__body serif" id="messageText" aria-live="polite"></div>
+        <p class="letter__sign script" id="letterFrom">— always yours</p>
+      </article>
+      <button class="continue-btn is-hidden" id="toFinale">
+        <span>One more thing…</span>
+        <em aria-hidden="true">⌄</em>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SCENE 5 — FINAL CELEBRATION
+       =================================================================== -->
+  <section id="scene5" class="scene" aria-label="Celebration">
+    <div class="scene__content finale">
+      <h2 class="finale__title script" id="finaleTitle">Happy Birthday My Love ❤️</h2>
+      <p class="finale__sub serif" id="finaleSub">Thank you for being part of my life</p>
+
+      <!-- the twist: she thinks it's over… it isn't -->
+      <button class="twist-btn is-hidden" id="twistBtn">
+        <span class="twist-btn__wait script">Wait…</span>
+        <span class="twist-btn__line">you missed something</span>
+        <em aria-hidden="true">↓</em>
+      </button>
+
+      <button class="replay-btn" id="replayBtn">Replay the moment ↺</button>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SCENE 6 — THE SECRET DOOR  (the hidden surprise)
+       =================================================================== -->
+  <section id="scene6" class="scene scene--door" aria-label="A little secret">
+    <div class="scene__content door-scene">
+      <p class="door-eyebrow" id="doorEyebrow">there's one last little secret…</p>
+
+      <div class="door-stage" id="doorStage" role="button" tabindex="0"
+           aria-label="Open the secret door">
+        <!-- glow that spills out once the doors open -->
+        <div class="door-light" aria-hidden="true"></div>
+        <div class="door-bouquet" aria-hidden="true">💐</div>
+
+        <!-- the frame + two panels -->
+        <div class="door-frame" aria-hidden="true">
+          <div class="door-interior"></div>
+          <div class="door-panel door-panel--left">
+            <span class="door-knob"></span>
+            <span class="door-grain"></span>
+          </div>
+          <div class="door-panel door-panel--right">
+            <span class="door-knob"></span>
+            <span class="door-grain"></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="door-hint pulse" id="doorHint">tap the door</p>
+      <a class="door-fallback is-hidden" id="doorFallback" href="#" target="_blank" rel="noopener">
+        open your surprise 💐
+      </a>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SCENE 7 — THE BOUQUET  (assembles itself + the note floats in)
+       =================================================================== -->
+  <section id="scene7" class="scene scene--bouquet" aria-label="A bouquet for you">
+    <div class="bouquet-scene">
+      <div class="bouquet-halo" aria-hidden="true"></div>
+
+      <!-- the flowers are built + animated by JS (Bouquet module) -->
+      <div class="bouquet-stage" id="bouquetStage" aria-hidden="true"></div>
+
+      <!-- the little card that floats up and attaches -->
+      <figure class="note-card" id="noteCard">
+        <p class="note-card__to" id="noteTo">Dear you</p>
+        <p class="note-card__body" id="noteBody"></p>
+        <p class="note-card__sign" id="noteSign">
+          <span class="note-card__signoff" id="noteSignoff">Sincerely,</span>
+          <span class="note-card__from" id="noteFrom">me</span>
+        </p>
+      </figure>
+
+      <a class="bouquet-link is-hidden" id="bouquetLink" href="#" target="_blank" rel="noopener">
+        see the digital bouquet ↗
+      </a>
+      <button class="bouquet-replay is-hidden" id="bouquetReplay">replay the moment ↺</button>
+    </div>
+  </section>
+
+
+  <script src="script.js"></script>
+</body>
+</html>
